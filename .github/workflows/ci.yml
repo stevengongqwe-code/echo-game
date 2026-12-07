@@ -1,0 +1,49 @@
+name: Echo Static Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: echo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify HTML structure and inline JS syntax
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, tempfile
+          from pathlib import Path
+
+          root = Path(".")
+          assert (root / ".nojekyll").is_file(), "Missing .nojekyll"
+          html = (root / "index.html").read_text(encoding="utf-8")
+          assert "</html>" in html.lower(), "Incomplete index.html"
+          assert "<title>" in html.lower(), "Missing <title>"
+
+          scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html)
+          assert len(scripts) >= 1, "No inline scripts found"
+          for s in scripts:
+              with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
+                  f.write(s)
+                  tmp = f.name
+              try:
+                  subprocess.run(["node", "--check", tmp], check=True)
+              finally:
+                  Path(tmp).unlink()
+          print(f"Verified {len(scripts)} inline script(s) successfully")
+          PY
