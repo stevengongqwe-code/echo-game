@@ -18,8 +18,7 @@
 ```text
 ├── .nojekyll               # 禁用 GitHub Pages Jekyll 处理
 ├── index.html              # 完整游戏单文件（WebGL + HUD + 程序化音频）
-├── .github/workflows/ci.yml # HTML 完整性与内联 JS 语法检查
-└── LICENSE                 # MIT License
+└── .github/workflows/ci.yml # HTML 完整性与内联 JS 语法检查
 ```
 
 ## 本地预览与校验
@@ -29,6 +28,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 # 打开 http://127.0.0.1:8000/
 ```
 
-## License
+## 版权声明
 
-[MIT License](LICENSE)
+《ECHO · 回响》为原创互动游戏项目，WebGL 场景、程序化音频设计与代码保留所有权利（All Rights Reserved），未经授权不开放开源许可。
